@@ -38,5 +38,7 @@ actually been done is in `EXTRACTION_LOG.md`. Read both before starting work.
   because only about 2 GB of files stay cached in memory. Even the 9-module `defs` target
   fails. Use Actions for anything that imports all of Mathlib. Local Lean is fine for
   files with small imports. Timings are in `EXTRACTION_LOG.md`.
+- Lean 4.34.1 is not installed locally. Don't run `lake`, `lean` or `elan show` in this
+  folder on `main`: elan may download 4.34.1 (2.9 GB) again because of `lean-toolchain`.
 - Lake must be given `globs = ["GaussianModel.+"]`; listing only entry modules as
   `roots` does not build their imports.

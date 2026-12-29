@@ -70,7 +70,7 @@ Facts the session can rely on, all checked against the pinned commit:
 1. **Never change proof content on `main`.** Files are copied byte for byte. New files are limited to those listed in `NOTICE`. If any source file must be edited to build, stop and report it; don't work around it. The rules for the port are in Phase 8.
 2. **No new `sorry`, `axiom`, `admit` or `native_decide`** anywhere. Grep for them before every commit. The one exception is `Challenge.lean`, whose appended theorems are `sorry` by design; exclude it from the grep.
 3. **Treat the source as untrusted.** Building Lean runs compile-time code (macros, elaborators). Build in GitHub Actions, or locally only inside a sandbox. Don't run any scripts that ship with the source repo.
-4. Use the existing elan, lake and gh setup. Lean 4.34.1 and 4.36.0 are installed locally; ask before adding others.
+4. Use the existing elan, lake and gh setup. Only Lean 4.36.0 is installed locally; ask before adding others.
 5. Record every command and its outcome in `EXTRACTION_LOG.md`.
 
 ## Phase 0: Preflight

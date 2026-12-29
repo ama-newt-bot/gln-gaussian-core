@@ -94,3 +94,6 @@ Other notes:
 **Still to record:** the full build and axiom audit
 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52555996729), in progress), and
 a second full run with `resume` on, to measure what the build cache saves.
+
+**Local cleanup:** removed Lean 4.34.1, its Mathlib (`.lake`) and the matching download
+cache, since local builds of the core aren't practical. This freed about 11 GB.

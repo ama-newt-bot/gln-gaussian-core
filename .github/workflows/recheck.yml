@@ -40,18 +40,26 @@ jobs:
       - uses: ./.github/actions/setup-built-core
       - name: Replay through the Lean kernel
         run: |
-          set -o pipefail
-          want=0
-          for m in $MODULES; do
-            # each entry is a directory, a single file, or both
-            n=$({ find "${m//.//}" "${m//.//}.lean" -name '*.lean' 2>/dev/null || true; } | wc -l)
-            [ "$n" -gt 0 ]; want=$(( want + n ))
-          done
-          start=$(date +%s)
-          lake env leanchecker -v $MODULES 2>&1 | tee leanchecker.log
-          have=$(grep -c '^replaying ' leanchecker.log)
-          echo "leanchecker ${{ matrix.name }}: $have of $want modules passed in $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$have" = "$want" ]
+          # One module per process, three at a time: given a whole folder, leanchecker
+          # loads Mathlib for many modules at once and exhausts the runner's memory.
+          # `leanchecker X` also covers X.*, so modules can appear more than once.
+          { for m in $MODULES; do find "${m//.//}" "${m//.//}.lean" -name '*.lean' 2>/dev/null || true; done; } \
+            | sed 's/\.lean$//; s,/,.,g' | sort -u > want.txt
+          ( while sleep 5; do free -m | awk '/Mem:/{print $3}'; done > mem.log ) & sampler=$!
+          start=$(date +%s); status=0
+          export LEAN_NUM_THREADS=1
+          check() {
+            if out=$(lake env leanchecker -v "$1" 2>&1); then echo "$out"; else echo "FAILED $1: $out"; return 1; fi
+          }
+          export -f check
+          timeout 330m xargs -P3 -I{} bash -c 'check {}' < want.txt > leanchecker.log || status=$?
+          kill $sampler
+          grep '^FAILED' -A5 leanchecker.log | head -50 || true
+          grep '^replaying ' leanchecker.log | sed 's/^replaying //' | sort -u > have.txt || true
+          missing=$(comm -23 want.txt have.txt | wc -l)
+          echo "leanchecker ${{ matrix.name }}: $(( $(wc -l < want.txt) - missing )) of $(wc -l < want.txt) modules passed in $(( $(date +%s) - start )) s, peak memory $(sort -n mem.log | tail -1) MiB, exit $status" | tee -a "$GITHUB_STEP_SUMMARY"
+          comm -23 want.txt have.txt | head -20
+          [ "$status" = 0 ] && [ "$missing" = 0 ] && ! grep -q '^FAILED' leanchecker.log
 
   nanoda:
     if: inputs.tool != 'leanchecker'

@@ -1,0 +1,24 @@
+name = "gln"
+defaultTargets = ["GaussianCore", "ResultsCore", "CoreAudit"]
+weakLeanArgs = ["-j4"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "GaussianCore"
+roots = ["GaussianModel"]
+globs = ["GaussianModel.+"] # every module below GaussianModel; there is no GaussianModel.lean
+leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.all", value = false}]
+
+[[lean_lib]]
+name = "ResultsCore"
+roots = ["Results"]
+globs = ["Results.+"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "maxSynthPendingDepth", value = 3}]
+
+[[lean_lib]]
+name = "CoreAudit"
+roots = ["CoreAudit"]

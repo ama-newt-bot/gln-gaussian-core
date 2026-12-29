@@ -1,0 +1,2 @@
+import GaussianModel.RationalPoints.Construction.QuadraticForms.RealForms
+import GaussianModel.RationalPoints.Construction.QuadraticForms.QuadraticDegree

@@ -224,3 +224,10 @@ Applied a set of edits to the plan, after checking them against the pinned sourc
 
 Two statements were narrowed. The `Theta` structure is also used by the points ⇄ zeros
 theorems, not only the existence results. The RH piece uses ultrafilters itself.
+
+**Third layer (36 files): fixed**
+([last three](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637459512)). Full
+rebuild ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637487453), build step
+579 s): 924 of 2,016 modules build (49% of the lines), 41 new files fail, 1,051 are blocked.
+Of the 191 files tried for the first time, 41 failed (21%), against 36 of 278 (13%) in the
+layer before.

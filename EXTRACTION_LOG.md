@@ -135,5 +135,29 @@ keeps up to 10 GB of caches per repo.
 
 ## 2026-12-29: Independent re-check (Phase 5)
 
-`leanchecker` over all modules and `nanoda` over the key theorems:
-[run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52582679927), in progress.
+Workflow: `.github/workflows/recheck.yml`, on the compiled modules saved by the full build,
+on Lean 4.34.1.
+
+**nanoda: passed** ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52584774049)).
+nanoda is a separate type checker written in Rust. It checked the six key theorems and
+everything they depend on, including the parts of Mathlib they use.
+
+- **180,358 declarations checked with no errors**, in 3 min 7 s, using 3.0 GiB.
+- Only `propext`, `Classical.choice` and `Quot.sound` were permitted; any other axiom in the
+  export would have stopped the check.
+- Self-test first: a small valid proof was accepted, and the same proof was rejected when
+  `Classical.choice` was not permitted.
+- It printed `Main.riemann : RiemannHypothesis`, with a definition that matches Mathlib's.
+- Versions: lean4export `v4.34.0` (`076e8e57`) built with Lean 4.34.1, and nanoda 0.4.33
+  (`7aa17cf6`). The export was 2.9 GB and took 188 s.
+
+What this doesn't cover: the statements were compared with Mathlib by eye, not by the
+comparator (Phase 6), and no checker can tell whether the core's own definitions mean what
+their names suggest.
+
+**leanchecker: running** ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52584700364)).
+
+Earlier attempts failed because of mistakes in the workflow, before any proof was checked: a
+module count that stopped the script, a file copied onto a folder of the same name, a
+self-test run from the wrong folder, and `leanchecker` loading too many modules at once
+(the runner was shut down within 45 s, most likely out of memory).

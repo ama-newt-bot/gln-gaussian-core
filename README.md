@@ -7,10 +7,11 @@ anonymous Lean 4 library [`constantterm/gln`](https://github.com/constantterm/gl
 The aim is a package small enough to build, axiom-check and read without the rest
 of the original library, which is about 18 million lines.
 
-> **Status: builds; independent checks pending.** All 2,016 modules, identical to the
-> original, build on Lean 4.34.1, and the key theorems use only Lean's three standard
-> axioms. Re-checking with `leanchecker` and `nanoda` is in progress, and the definitions
-> have not been reviewed. Details are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> **Status: builds, and an independent checker accepts the key theorems.** All 2,016
+> modules, identical to the original, build on Lean 4.34.1. The key theorems use only Lean's
+> three standard axioms, and `nanoda` accepts them and everything they depend on. Still to
+> do: finish the `leanchecker` run, run the comparator, and review the definitions. Details
+> are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
 

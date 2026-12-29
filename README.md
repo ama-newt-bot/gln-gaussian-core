@@ -7,11 +7,16 @@ anonymous Lean 4 library [`constantterm/gln`](https://github.com/constantterm/gl
 The aim is a package small enough to build, axiom-check and read without the rest
 of the original library, which is about 18 million lines.
 
-> **Status: builds, and an independent checker accepts the key theorems.** All 2,016
-> modules, identical to the original, build on Lean 4.34.1. The key theorems use only Lean's
-> three standard axioms, and `nanoda` accepts them and everything they depend on. Still to
-> do: finish the `leanchecker` run, run the comparator, and review the definitions. Details
-> are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> **Status: builds and passes machine checking on Lean 4.34.1.** All 2,016 modules are
+> identical to the original, and the key theorems use only Lean's three standard axioms.
+> - `leanchecker` accepts every module.
+> - `nanoda`, an independent checker, accepts the six key theorems and all they depend on.
+> - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
+>   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean)).
+>
+> These are automated checks. The core's own definitions have not been reviewed, and the
+> comparator has not been run on the other five theorems. Details are in
+> [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
 

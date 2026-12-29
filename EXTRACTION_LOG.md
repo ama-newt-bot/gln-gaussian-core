@@ -151,11 +151,28 @@ everything they depend on, including the parts of Mathlib they use.
 - Versions: lean4export `v4.34.0` (`076e8e57`) built with Lean 4.34.1, and nanoda 0.4.33
   (`7aa17cf6`). The export was 2.9 GB and took 188 s.
 
-What this doesn't cover: the statements were compared with Mathlib by eye, not by the
-comparator (Phase 6), and no checker can tell whether the core's own definitions mean what
-their names suggest.
+**leanchecker: passed** ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52584700364)).
+It replays every declaration in each module through Lean's own kernel, trusting Mathlib.
 
-**leanchecker: running** ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52584700364)).
+| Group | Modules passed | Time |
+|---|---|---|
+| `Foundations` | 1,121 of 1,121 | 2,145 s |
+| `RationalPoints` | 759 of 759 | 1,457 s |
+| `MaassForms`, `Arakelov`, `Results`, `CoreAudit` | 137 of 137 | 581 s |
+
+That is all 2,016 modules plus the audit file. Peak memory 2.7 GiB per job.
+
+**Comparator, Riemann hypothesis only: passed**
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52589152577)).
+`ChallengeRiemann.lean` states the theorem using only Mathlib. The comparator confirmed that
+`SolutionRiemann.lean` proves that same statement with only the three standard axioms, and
+both nanoda and Lean's kernel accepted the exported proof. It took 7 min 15 s and 8.1 GiB.
+The comparator's own 20 accept and reject tests passed first. It ran without the extra
+`systemd-run` restriction that its README recommends.
+
+What this doesn't cover: the other five key theorems have not been through the comparator,
+because their statements use the core's own definitions (the trimmed `Challenge.lean`, Phase
+6). No checker can tell whether those definitions mean what their names suggest.
 
 Earlier attempts failed because of mistakes in the workflow, before any proof was checked: a
 module count that stopped the script, a file copied onto a folder of the same name, a

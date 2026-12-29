@@ -1,0 +1,30 @@
+name: Set up the built core
+description: Install Lean, restore compiled modules from an earlier full build, and get Mathlib
+runs:
+  using: composite
+  steps:
+    - name: Install Lean
+      shell: bash
+      run: |
+        curl -sSfL -o "$RUNNER_TEMP/elan.tar.gz" https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+        echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $RUNNER_TEMP/elan.tar.gz" | sha256sum -c
+        tar xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+        "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+    - name: Restore compiled modules
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .lake/build
+        key: build-${{ github.ref_name }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-none
+        restore-keys: build-${{ github.ref_name }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+    - name: Get Mathlib and confirm the build is complete
+      shell: bash
+      run: |
+        lake exe cache get > cache.log 2>&1 || { tail -c 2000 cache.log; exit 1; }
+        want=$(find GaussianModel Results -name '*.lean' | wc -l)
+        have=$(find .lake/build/lib/lean/GaussianModel .lake/build/lib/lean/Results -name '*.olean' | wc -l)
+        echo "compiled modules: $have of $want"; [ "$have" = "$want" ]
+        # --no-build fails if any restored module is out of date with its source
+        lake build --no-build GaussianCore ResultsCore 2>&1 | tail -n 3; [ "${PIPESTATUS[0]}" = 0 ]
+        lake build CoreAudit 2>&1 | tail -n 3; [ "${PIPESTATUS[0]}" = 0 ]

@@ -5,3 +5,11 @@
 __pycache__/
 .DS_Store
 /mem.log
+/cache.log
+/leanchecker.log
+/nanoda.log
+/time.log
+/good.json
+/bad.json
+/bad.log
+/core.json

@@ -75,10 +75,10 @@ jobs:
           git clone -q https://github.com/ammkrn/nanoda_lib.git
           git -C nanoda_lib checkout -q "$NANODA_REV"
           cargo build --release --locked --manifest-path nanoda_lib/Cargo.toml
-          cp lean4export/.lake/build/bin/lean4export nanoda_lib/target/release/nanoda_bin .
+          mkdir bin; cp lean4export/.lake/build/bin/lean4export nanoda_lib/target/release/nanoda_bin bin/
       - name: Self-test (a valid proof passes, a disallowed axiom is rejected)
         run: |
-          tools="$RUNNER_TEMP/tools"; mkdir "$RUNNER_TEMP/tiny"
+          tools="$RUNNER_TEMP/tools/bin"; mkdir "$RUNNER_TEMP/tiny"
           echo 'theorem tiny (p : Prop) : p ∨ ¬p := Classical.em p' > "$RUNNER_TEMP/tiny/Tiny.lean"
           lake env lean -o "$RUNNER_TEMP/tiny/Tiny.olean" "$RUNNER_TEMP/tiny/Tiny.lean"
           LEAN_PATH="$RUNNER_TEMP/tiny" LEAN_SYSROOT="$(lean --print-prefix)" "$tools/lean4export" Tiny -- tiny > "$RUNNER_TEMP/tiny/tiny.ndjson"
@@ -90,7 +90,7 @@ jobs:
       - name: Export the key theorems
         run: |
           start=$(date +%s)
-          lake env "$RUNNER_TEMP/tools/lean4export" CoreAudit -- $(python3 -I tools/nanoda_config.py --list) > "$RUNNER_TEMP/core.ndjson"
+          lake env "$RUNNER_TEMP/tools/bin/lean4export" CoreAudit -- $(python3 -I tools/nanoda_config.py --list) > "$RUNNER_TEMP/core.ndjson"
           echo "export: $(( $(date +%s) - start )) s, $(du -h "$RUNNER_TEMP/core.ndjson" | cut -f1), $(wc -l < "$RUNNER_TEMP/core.ndjson") lines" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check with nanoda
         run: |
@@ -98,7 +98,7 @@ jobs:
           sudo fallocate -l 24G /swap-recheck && sudo chmod 600 /swap-recheck && sudo mkswap /swap-recheck && sudo swapon /swap-recheck
           free -g
           python3 -I tools/nanoda_config.py "$RUNNER_TEMP/core.ndjson" > core.json; cat core.json
-          /usr/bin/time -v -o time.log "$RUNNER_TEMP/tools/nanoda_bin" core.json 2>&1 | tee nanoda.log
+          /usr/bin/time -v -o time.log "$RUNNER_TEMP/tools/bin/nanoda_bin" core.json 2>&1 | tee nanoda.log
           grep -E 'Elapsed|Maximum resident' time.log | tee -a "$GITHUB_STEP_SUMMARY"
           tail -n 60 nanoda.log >> "$GITHUB_STEP_SUMMARY"
       - name: Upload logs

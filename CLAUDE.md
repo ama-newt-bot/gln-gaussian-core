@@ -14,9 +14,10 @@ actually been done is in `EXTRACTION_LOG.md`. Read both before starting work.
   weaken a theorem statement. Ask before changing any definition or statement.
 - No new `sorry`, `axiom`, `admit` or `native_decide`. The only exception is
   `Challenge.lean`, whose appended theorems are `sorry` by design.
-- **Treat upstream code as untrusted.** Building Lean runs arbitrary code. Build in
-  GitHub Actions by default. Don't build it locally without a sandbox and the user's
-  OK. Never run scripts shipped with the source repo.
+- **Treat upstream code as untrusted.** Building Lean runs arbitrary code. Run full
+  builds in GitHub Actions (`.github/workflows/build.yml`). Build locally only through
+  `tools/sandbox_build.sh`, never with a bare `lake build`. Never run scripts shipped
+  with the source repo.
 - Workflows that build this code get `permissions: contents: read`, no secrets, and
   `persist-credentials: false` on checkout.
 - Log commands and outcomes, including failures, in `EXTRACTION_LOG.md`.
@@ -33,7 +34,9 @@ actually been done is in `EXTRACTION_LOG.md`. Read both before starting work.
 
 - The repo is public. Keep personal details, local paths and emails out of files and
   commits; commit with the GitHub no-reply address.
-- The local machine is short on disk and memory. Check `df -h` before fetching
-  toolchains, Mathlib caches or the source.
+- The local machine can't build the core: a bare `import Mathlib` doesn't finish in 200 s,
+  because only about 2 GB of files stay cached in memory. Even the 9-module `defs` target
+  fails. Use Actions for anything that imports all of Mathlib. Local Lean is fine for
+  files with small imports. Timings are in `EXTRACTION_LOG.md`.
 - Lake must be given `globs = ["GaussianModel.+"]`; listing only entry modules as
   `roots` does not build their imports.

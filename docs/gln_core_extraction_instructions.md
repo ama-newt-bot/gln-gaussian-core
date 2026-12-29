@@ -21,11 +21,11 @@ GitHub Actions is the main build environment. Standard Linux runners on public r
 
 - **6 hours per job.** Stop the build step early enough to save its output, then resume in another run. Lake skips modules that are already built.
 - **10 GB of cache per repo.** Cache only this package's `.lake/build`; get Mathlib with `lake exe cache get` each time. Key caches by branch and toolchain.
-- **14 GB of disk.** A toolchain is about 3 GB and a built Mathlib about 7 GB, so remove unneeded preinstalled software first and log `df -h`.
+- **Disk.** GitHub documents 14 GB, but the runner used on 2026-12-29 had 86 GB free, so the workflow doesn't clear space (doing so took 157 seconds). It logs `df -h` in case that changes. A toolchain plus a built Mathlib needs about 10 GB.
 - **Untrusted code.** Use `permissions: contents: read`, no secrets, and `persist-credentials: false` on checkout. Never run a build in a job that holds a write token.
 - **Final checks start clean.** Run the final audit and comparator without restoring a cache that an earlier run of the untrusted code wrote, if the build fits in one job. If it doesn't, say so in the log.
 
-Local work is limited to copying, scanning and editing files, unless a sandbox and enough disk are available.
+`tools/sandbox_build.sh` builds locally with no network access and the home directory hidden. It needs a machine that can hold all of Mathlib in memory. The current local machine can't, so all builds of the core run in Actions. Timings are in `EXTRACTION_LOG.md`.
 
 ## Source
 
@@ -70,7 +70,7 @@ Facts the session can rely on, all checked against the pinned commit:
 1. **Never change proof content on `main`.** Files are copied byte for byte. New files are limited to those listed in `NOTICE`. If any source file must be edited to build, stop and report it; don't work around it. The rules for the port are in Phase 8.
 2. **No new `sorry`, `axiom`, `admit` or `native_decide`** anywhere. Grep for them before every commit. The one exception is `Challenge.lean`, whose appended theorems are `sorry` by design; exclude it from the grep.
 3. **Treat the source as untrusted.** Building Lean runs compile-time code (macros, elaborators). Build in GitHub Actions, or locally only inside a sandbox. Don't run any scripts that ship with the source repo.
-4. Use the existing elan, lake and gh setup. Ask before installing another toolchain locally; Lean 4.34.1 takes about 2.9 GB.
+4. Use the existing elan, lake and gh setup. Lean 4.34.1 and 4.36.0 are installed locally; ask before adding others.
 5. Record every command and its outcome in `EXTRACTION_LOG.md`.
 
 ## Phase 0: Preflight
@@ -80,7 +80,7 @@ gh auth status && git --version
 df -h .            # the source checkout is up to about 2 GB
 ```
 
-Lean 4.34.1 is not needed locally. The Actions runner fetches it.
+For local builds, install Lean 4.34.1 (about 2.9 GB) and run `lake exe cache get` for its Mathlib (about 7 GB). Actions fetches its own copies.
 
 ## Phase 1: Clone the source at the pinned commit
 

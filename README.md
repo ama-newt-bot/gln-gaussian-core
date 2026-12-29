@@ -7,8 +7,9 @@ anonymous Lean 4 library [`constantterm/gln`](https://github.com/constantterm/gl
 The aim is a package small enough to build, axiom-check and read without the rest
 of the original library, which is about 18 million lines.
 
-> **Status: setup.** The Lean sources have not been copied in yet, and nothing here
-> has been built or checked. Progress is recorded in
+> **Status: first build in progress.** The Lean sources are in place, identical to the
+> original. The core definitions (9 modules) build on Lean 4.34.1. The full build and the
+> axiom audit have not finished yet. Progress is recorded in
 > [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
@@ -29,9 +30,9 @@ This repository is not affiliated with the original author.
 | `main` | 4.34.1 | `v4.34.1` (`d13f23b7`) | Source files byte-for-byte identical to the original |
 | `lean-v4.36.0` (planned) | 4.36.0 | `v4.36.0` (`fc4f59e5`) | Port; any changes to source files are listed in `PORTING.md` |
 
-## Planned contents
+## Contents
 
-Estimates from the plan, to be replaced with measured counts:
+The whole-core row is measured; the others are estimates from the plan.
 
 | Piece | Modules | Lines |
 |---|---|---|
@@ -39,7 +40,7 @@ Estimates from the plan, to be replaced with measured counts:
 | Model exists (`hardExampleExists`) | 1,140 | ~148,000 |
 | Riemann hypothesis for ζ from Codes (`Main.riemann`) | 649 | ~89,000 |
 | Points ⇄ zeros, plus existence (`Points.main`) | 1,954 | ~248,000 |
-| **Whole core** (the pieces overlap) | **~2,015** | **~254,000** |
+| **Whole core** (the pieces overlap) | **2,016** | **254,486** |
 
 ## What a successful check would and would not show
 

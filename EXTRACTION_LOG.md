@@ -178,3 +178,24 @@ Earlier attempts failed because of mistakes in the workflow, before any proof wa
 module count that stopped the script, a file copied onto a folder of the same name, a
 self-test run from the wrong folder, and `leanchecker` loading too many modules at once
 (the runner was shut down within 45 s, most likely out of memory).
+
+## 2026-12-29: Port to Lean 4.37.1, first layer
+
+Branch `lean-v4.37.1`. Each edit is described in `PORTING.md` there.
+
+- The first full build with only the `ofSetLike` change: 264 modules built, 52 failed, 1,700 were
+  blocked by those failures.
+- All 52 now build
+  ([last three](https://github.com/ghgit/gln-gaussian-core/actions/runs/52622510041)). No
+  definition or theorem statement changed meaning.
+- A complete build before the last three fixes: 462 modules build, 27 new files fail, 1,524
+  are blocked
+  ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52613999753)).
+- Main cause: Mathlib made `Set` a structure
+  ([#41506](https://github.com/leanprover-community/mathlib4/pull/41506)). Lean 4.36.0's
+  Mathlib has this change too.
+- Two builds were lost to crashes. Lake repeats a module-system warning for every transitive
+  import, over 100,000 times for one module. One build ended with a stack overflow; the
+  other lost its runner, probably for the same reason. Fixed with `allowNonModules = true`.
+
+The 4.36.0 port is paused. Its small build failed on the same `ofSetLike` change.

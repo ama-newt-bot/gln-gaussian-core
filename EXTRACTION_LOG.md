@@ -199,3 +199,17 @@ Branch `lean-v4.37.1`. Each edit is described in `PORTING.md` there.
   other lost its runner, probably for the same reason. Fixed with `allowNonModules = true`.
 
 The 4.36.0 port is paused. Its small build failed on the same `ofSetLike` change.
+
+**Second layer (28 files): fixed**
+([test](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627238975)). Full rebuild
+afterwards ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627250411), build
+step 589 s with the cache): 738 of 2,016 modules build (39% of the lines), 36 new files fail,
+and 1,242 are blocked.
+
+| Full build after | Modules building | New files failing |
+|---|---|---|
+| `ofSetLike` change only | 264 | 52 |
+| First layer (52 files) | 468 | 28 |
+| Second layer (28 files) | 738 | 36 |
+
+So far 116 of the 774 files Lean could try have needed edits (15%).

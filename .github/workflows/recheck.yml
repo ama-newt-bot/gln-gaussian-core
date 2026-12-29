@@ -6,12 +6,18 @@ name: Recheck proofs
 #         depend on, including the parts of Mathlib they use, from nothing.
 on:
   workflow_dispatch:
+    inputs:
+      tool:
+        type: choice
+        options: [both, leanchecker, nanoda]
+        default: both
 
 permissions:
   contents: read
 
 jobs:
   leanchecker:
+    if: inputs.tool != 'nanoda'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -36,7 +42,11 @@ jobs:
         run: |
           set -o pipefail
           want=0
-          for m in $MODULES; do want=$(( want + $(find "${m//.//}" "${m//.//}.lean" -name '*.lean' 2>/dev/null | wc -l) )); done
+          for m in $MODULES; do
+            # each entry is a directory, a single file, or both
+            n=$({ find "${m//.//}" "${m//.//}.lean" -name '*.lean' 2>/dev/null || true; } | wc -l)
+            [ "$n" -gt 0 ]; want=$(( want + n ))
+          done
           start=$(date +%s)
           lake env leanchecker -v $MODULES 2>&1 | tee leanchecker.log
           have=$(grep -c '^replaying ' leanchecker.log)
@@ -44,6 +54,7 @@ jobs:
           [ "$have" = "$want" ]
 
   nanoda:
+    if: inputs.tool != 'leanchecker'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     env:

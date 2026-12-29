@@ -1,0 +1,6 @@
+# Lake build output and dependencies
+/.lake/
+# Raw build output (audit.log is tracked on purpose, as evidence)
+/build.log
+__pycache__/
+.DS_Store

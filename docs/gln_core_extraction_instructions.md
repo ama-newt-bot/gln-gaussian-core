@@ -2,6 +2,31 @@
 
 Instructions for a separate Claude Code session. The goal is to pull out the small, self-contained part of the anonymous GL_n library that defines **Theta, Code, Flow and Point**, proves a model exists, and derives the Riemann hypothesis for ζ from it. That part becomes its own Lean package and its own GitHub repo, so it can be built, axiom-checked and read without the other ~18 million lines.
 
+> **Revised 2026-12-29.** The first version of this plan is in the git history. Main changes: the repo already exists and is public; builds run mainly in GitHub Actions; there are two branches (Lean 4.34.1 and 4.36.0); the Lake configuration is corrected; the closure script now reports imports it can't resolve.
+
+## Branches and versions
+
+| | `main` | `lean-v4.36.0` |
+|---|---|---|
+| Lean | 4.34.1 | 4.36.0 |
+| Mathlib | tag `v4.34.1` = `d13f23b723b8a846827a245b89c10fc7d3f11612` | tag `v4.36.0` = `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| Source files | Byte-identical to upstream | Minimal edits allowed, each recorded in `PORTING.md` |
+| Comparator | Standalone [`leanprover/comparator`](https://github.com/leanprover/comparator) with `landrun` and `lean4export` | Built in: `lake comparator` and `lake check` (since Lean 4.35.0) |
+
+Finish `main` through Phase 5 before starting the port (Phase 8).
+
+## Where things run
+
+GitHub Actions is the main build environment. Standard Linux runners on public repos have 4 CPUs, 16 GB RAM and 14 GB SSD, with free minutes. See GitHub's [runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [limits](https://docs.github.com/en/actions/reference/limits) pages.
+
+- **6 hours per job.** Stop the build step early enough to save its output, then resume in another run. Lake skips modules that are already built.
+- **10 GB of cache per repo.** Cache only this package's `.lake/build`; get Mathlib with `lake exe cache get` each time. Key caches by branch and toolchain.
+- **14 GB of disk.** A toolchain is about 3 GB and a built Mathlib about 7 GB, so remove unneeded preinstalled software first and log `df -h`.
+- **Untrusted code.** Use `permissions: contents: read`, no secrets, and `persist-credentials: false` on checkout. Never run a build in a job that holds a write token.
+- **Final checks start clean.** Run the final audit and comparator without restoring a cache that an earlier run of the untrusted code wrote, if the build fits in one job. If it doesn't, say so in the log.
+
+Local work is limited to copying, scanning and editing files, unless a sandbox and enough disk are available.
+
 ## Source
 
 | Item | Value |
@@ -42,28 +67,30 @@ Facts the session can rely on, all checked against the pinned commit:
 
 ## Ground rules for the session
 
-1. **Never change proof content.** Files are copied byte for byte. The only new files are `lakefile.toml`, an audit file, the challenge file, `comparator.json`, README, NOTICE and `.gitignore`. If any source file must be edited to build, stop and report it; don't work around it.
-2. **No new `sorry`, `axiom`, `admit` or `native_decide`** anywhere. Grep for them before every commit.
-3. **Treat the source as untrusted.** Building Lean runs compile-time code (macros, elaborators). Build in the same sandbox or VM you used for your other Lean checks. Don't run any scripts that ship with the source repo.
-4. Use the user's existing elan, lake, gh and comparator setup, which already works. Don't reinstall toolchains unless a version is missing.
+1. **Never change proof content on `main`.** Files are copied byte for byte. New files are limited to those listed in `NOTICE`. If any source file must be edited to build, stop and report it; don't work around it. The rules for the port are in Phase 8.
+2. **No new `sorry`, `axiom`, `admit` or `native_decide`** anywhere. Grep for them before every commit. The one exception is `Challenge.lean`, whose appended theorems are `sorry` by design; exclude it from the grep.
+3. **Treat the source as untrusted.** Building Lean runs compile-time code (macros, elaborators). Build in GitHub Actions, or locally only inside a sandbox. Don't run any scripts that ship with the source repo.
+4. Use the existing elan, lake and gh setup. Ask before installing another toolchain locally; Lean 4.34.1 takes about 2.9 GB.
 5. Record every command and its outcome in `EXTRACTION_LOG.md`.
 
 ## Phase 0: Preflight
 
 ```bash
-elan --version && lake --version && gh auth status && git --version
-df -h .            # the source clone is about 2 GB; the Mathlib cache is several GB
-nproc; free -g
+gh auth status && git --version
+df -h .            # the source checkout is up to about 2 GB
 ```
 
-Make sure the toolchain `leanprover/lean4:v4.34.1` is available. Elan will fetch it on first use if needed.
+Lean 4.34.1 is not needed locally. The Actions runner fetches it.
 
 ## Phase 1: Clone the source at the pinned commit
 
+Clone outside this repo, and check out only what's needed. Below, `$WORK` is a scratch directory and `$REPO` is this repo.
+
 ```bash
-mkdir -p ~/work && cd ~/work
+cd "$WORK"
 git clone --filter=blob:none --no-checkout https://github.com/constantterm/gln.git gln-src
 cd gln-src
+git sparse-checkout set GaussianModel Results     # root files are always included
 git checkout 9924a353b78b2920c20fdf585ae0e302d6206451
 git log -1 --format='%H %cd'   # must print the pinned hash
 ```
@@ -72,7 +99,7 @@ If the commit can't be found (the repo was force-pushed or deleted), stop and re
 
 ## Phase 2: Compute the core module list
 
-Save this as `~/work/tools/closure.py`. Keep it outside the source tree.
+Save this as `tools/closure.py` in this repo.
 
 ```python
 import os, re, sys, json
@@ -109,13 +136,15 @@ with open(out, 'w') as h:
     for m in sorted(seen):
         h.write(m.replace('.', '/') + '.lean\n')
 print(f"{len(seen)} modules, {lines} lines")
+ext = {i for m in seen for i in mods[m][0] if i not in mods}
+print("external import prefixes:", sorted({i.split('.')[0] for i in ext}))
 ```
 
 Run it:
 
 ```bash
-cd ~/work
-python3 -I tools/closure.py gln-src core-files.txt '[
+cd "$WORK"
+python3 -I "$REPO/tools/closure.py" gln-src core-files.txt '[
  "GaussianModel.RationalPoints.Main",
  "GaussianModel.Foundations.RiemannHypothesisAndCodes",
  "GaussianModel.Foundations.CategoriesAndStructures.Main",
@@ -127,15 +156,17 @@ python3 -I tools/closure.py gln-src core-files.txt '[
 
 Expect about **2,016 modules and 254,000 lines**. If the count is off by more than a few percent, stop and investigate before copying.
 
+The external prefixes must all be Mathlib, its dependencies or Lean itself. Any other name is a source directory the sparse checkout left out: add it and rerun. Also check that the import pattern catches every import form used, such as `public import` or `import all`.
+
 ## Phase 3: Scaffold the new package
 
 ```bash
-mkdir -p ~/work/gln-gaussian-core && cd ~/work/gln-gaussian-core
-git init -b main
-cp ../gln-src/lean-toolchain .
-cp ../gln-src/lake-manifest.json .     # pins every dependency exactly
-cp ../gln-src/LICENSE .
-rsync -a --files-from=../core-files.txt ../gln-src/ ./
+cd "$REPO"                                     # existing repo, on main
+cp "$WORK/gln-src/lean-toolchain" .
+cp "$WORK/gln-src/lake-manifest.json" .        # pins every dependency exactly
+rsync -a --files-from="$WORK/core-files.txt" "$WORK/gln-src/" ./
+# Confirm every copied file is identical to the source
+while read -r f; do cmp "$WORK/gln-src/$f" "$f" || echo "DIFFERS: $f"; done < "$WORK/core-files.txt"
 ```
 
 Create `lakefile.toml`. Make sure `name` matches the `name` field in the copied `lake-manifest.json`, or change the manifest's `name` to match:
@@ -152,20 +183,14 @@ rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
 
 [[lean_lib]]
 name = "GaussianCore"
-roots = [
-  "GaussianModel.RationalPoints.Main",
-  "GaussianModel.Foundations.RiemannHypothesisAndCodes",
-  "GaussianModel.Foundations.CategoriesAndStructures.Main",
-  "GaussianModel.Foundations.Defs.Code",
-  "GaussianModel.Foundations.Statement.Category",
-  "GaussianModel.Arakelov.Spectrum.Points.HardSubspaces.Main",
-]
-# Lake builds these roots and everything they import. There is no GaussianModel.lean file.
+roots = ["GaussianModel"]
+globs = ["GaussianModel.+"]   # every module below GaussianModel; there is no GaussianModel.lean
 leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.all", value = false}]
 
 [[lean_lib]]
 name = "ResultsCore"
-roots = ["Results.AllFields.Covers.ExistenceOfData"]
+roots = ["Results"]
+globs = ["Results.+"]
 leanOptions = [{name = "autoImplicit", value = false}, {name = "maxSynthPendingDepth", value = 3}]
 
 [[lean_lib]]
@@ -173,33 +198,27 @@ name = "CoreAudit"
 roots = ["CoreAudit"]
 ```
 
-Add a `.gitignore` containing `.lake/`.
+The globs cover exactly the copied files, because only the import closure is copied. Listing just the entry modules as `roots` failed in a small test package on Lean 4.36.0: Lake didn't build their imports. The glob form worked there; confirm it on 4.34.1 in the first Actions run.
 
-Add a `NOTICE` file:
-
-```
-This package contains an unmodified subset of https://github.com/constantterm/gln
-(commit 9924a353b78b2920c20fdf585ae0e302d6206451), licensed under Apache-2.0.
-Files were selected by import closure; no proof file was modified.
-Added files: lakefile.toml, CoreAudit.lean, Challenge.lean, comparator.json,
-README.md, NOTICE, EXTRACTION_LOG.md, .gitignore.
-```
+`.gitignore`, `NOTICE` and `LICENSE` are already in place.
 
 Sanity checks before building:
 
 ```bash
-grep -rnwE --include=*.lean 'sorry|admit|native_decide' . | head    # expect nothing
+grep -rnwE --include=*.lean --exclude=Challenge.lean 'sorry|admit|native_decide' . | head    # expect nothing
 grep -rnE --include=*.lean '^\s*(private |protected )?axiom ' . | head   # expect nothing
 ```
 
 ## Phase 4: Build
+
+Run this from a manually triggered workflow (`workflow_dispatch`) that follows "Where things run" above. Before the full build, build only `GaussianModel.Foundations.Defs.Code` to check the configuration.
 
 ```bash
 lake exe cache get        # Mathlib prebuilt files; if the network blocks it, Mathlib builds from source (slow)
 lake build GaussianCore ResultsCore 2>&1 | tee build.log
 ```
 
-- Expect a long build. Watch memory; reduce `-j` in `weakLeanArgs` if it runs out.
+- Expect a long build. Watch memory. `-j` in `weakLeanArgs` sets threads per Lean process, not how many processes Lake runs at once, so running out of memory may need a limit on both.
 - If an import is missing, the closure script missed one. Rerun Phase 2 with the missing module as an extra entry point, copy it in, and log it.
 - Don't set `LEAN_ABORT_ON_PANIC`. Sutherland's full build saw harmless panics, and the kernel check afterwards is what counts.
 
@@ -233,7 +252,7 @@ theorem audit_categoriesGiveWeil : GaussianFoundations.Statement.CategoriesGiveW
 lake build CoreAudit 2>&1 | tee audit.log
 ```
 
-Pass condition: every `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`, and `#print RiemannHypothesis` shows Mathlib's definition. Then run the existing kernel re-checkers (lean4checker, nanoda, or whatever was used before) on the built core.
+Pass condition: every `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`, and `#print RiemannHypothesis` shows Mathlib's definition. Then re-check the built core with `leanchecker`, which ships with both toolchains. `nanoda_bin` ships with 4.36.0 but not 4.34.1, so on `main` it has to be built separately.
 
 ## Phase 6: Trimmed challenge and comparator
 
@@ -263,23 +282,26 @@ The original `Challenge.lean` (37,779 lines) is a concatenation of `section … 
     "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": true}
    ```
 
-7. **Run the existing comparator setup.** Record the results in the log.
+7. **Run the comparator.** Record the results in the log.
+   - On `main` (4.34.1), build the standalone comparator, `lean4export`, `landrun` and `nanoda`. The comparator repo has a `v4.34.0` tag but none for 4.34.1; check that it works with 4.34.1.
+   - On `lean-v4.36.0`, use `lake comparator`. Check its documentation for the config format, which may differ from the one above.
 
 Report the line count of the trimmed challenge. It's the human-auditable definition layer, and the main deliverable for checking whether the definitions mean what their names say.
 
 ## Phase 7: Git and GitHub
 
 ```bash
-cd ~/work/gln-gaussian-core
-git add -A
+cd "$REPO"
+git status --short          # review before staging
+git add GaussianModel Results lakefile.toml lake-manifest.json lean-toolchain tools EXTRACTION_LOG.md
 git commit -m "Extract Gaussian core (Theta/Code/Point) from constantterm/gln@9924a35"
-gh repo create gln-gaussian-core --private --source . --push \
-  --description "Self-contained extraction of the Theta/Code/Point core of constantterm/gln (Apache-2.0)"
+git push
 git tag -a extracted-9924a35 -m "Unmodified subset of constantterm/gln@9924a35"
-git push --tags
+git push origin extracted-9924a35
 ```
 
-- Create the repo **private** first. Make it public only after the user decides; Apache-2.0 allows that, but the original author is anonymous.
+- The commit has to be pushed before Phase 4, because Actions builds what is pushed.
+- The repo is public by choice, like the source repo. The README must say that it isn't affiliated with the original author.
 - Commit the audit and comparator results as follow-up commits once they're done.
 
 **README.md contents:**
@@ -291,10 +313,22 @@ git push --tags
   - The model is built with ultrafilters, so it's non-constructive.
   - abc and the Langlands results are **not** in this package.
 
-## Phase 8: Report back
+## Phase 8: Port to Lean 4.36.0
+
+Start once `main` builds and passes the audit.
+
+1. Branch `lean-v4.36.0` from `main`. Set `lean-toolchain` to `leanprover/lean4:v4.36.0` and the Mathlib `rev` to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, then regenerate the manifest with `lake update`.
+2. Build it unmodified first and log every failure. The size of that list decides whether the port is practical; report it before starting on fixes.
+3. Prefer fixes that leave the source alone, such as compatibility options in `lakefile.toml`. Otherwise make the smallest edit to the proof that works.
+4. Don't change definitions or theorem statements without asking. If one must change, explain why it still means the same thing.
+5. Record each edit in `PORTING.md` (file, reason, before and after) and add a change notice to the file, as Apache-2.0 section 4(b) requires.
+6. Repeat Phases 5 and 6 on this branch. Compare its `Challenge.lean` with the one on `main`: any difference is a difference in definitions and needs review.
+7. Tag the result `extracted-9924a35-lean-v4.36.0`.
+
+## Phase 9: Report back
 
 Give the user:
-1. The repo URL and the tag.
+1. The repo URL and the tags, with results for each branch.
 2. Module and line counts actually extracted.
 3. Build outcome: wall time, peak memory, any warnings.
 4. Axiom-audit output for each key theorem.
@@ -302,6 +336,6 @@ Give the user:
 6. The trimmed challenge's size and a list of its top-level definitions (`Lin`, `World`, `Theta`, `Code`, `Flow`, `Point`, `Hard` and so on).
 7. Anything that needed an exception, such as a missed import or a build problem.
 
-## Optional Phase 9: Add the shtukas layer
+## Optional Phase 10: Add the shtukas layer
 
 To include the "absolute shtukas" statement too, rerun Phase 2 adding `Results.Clauses.Shtukas.OverIntegers` (about 496 modules, 66,000 lines, mostly already in the core). The `Results/*` files it pulls in built with the `s15_L0` options (`autoImplicit = false`, `maxSynthPendingDepth = 3`), so give them their own `lean_lib` with those options. Add `AbelianMotives.Shtukas` to the challenge targets. Look up which theorem in the source proves `shtukas_definition` (`Results/Definitions.lean`) before adding it.

@@ -88,7 +88,7 @@ jobs:
         run: |
           tools="$RUNNER_TEMP/tools/bin"; mkdir "$RUNNER_TEMP/tiny"
           echo 'theorem tiny (p : Prop) : p ∨ ¬p := Classical.em p' > "$RUNNER_TEMP/tiny/Tiny.lean"
-          lake env lean -o "$RUNNER_TEMP/tiny/Tiny.olean" "$RUNNER_TEMP/tiny/Tiny.lean"
+          cp lean-toolchain "$RUNNER_TEMP/tiny/"; (cd "$RUNNER_TEMP/tiny" && lean -o Tiny.olean Tiny.lean)
           LEAN_PATH="$RUNNER_TEMP/tiny" LEAN_SYSROOT="$(lean --print-prefix)" "$tools/lean4export" Tiny -- tiny > "$RUNNER_TEMP/tiny/tiny.ndjson"
           python3 -I tools/nanoda_config.py "$RUNNER_TEMP/tiny/tiny.ndjson" tiny > good.json
           python3 -I tools/nanoda_config.py --forbid Classical.choice "$RUNNER_TEMP/tiny/tiny.ndjson" tiny > bad.json

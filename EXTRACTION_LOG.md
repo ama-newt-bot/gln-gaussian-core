@@ -91,9 +91,49 @@ Other notes:
 - The first local attempt failed because Lake writes hash files beside its dependencies.
   `tools/sandbox_build.sh --prepare` now does that once, building only Mathlib.
 
-**Still to record:** the full build and axiom audit
-([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52555996729), in progress), and
-a second full run with `resume` on, to measure what the build cache saves.
-
 **Local cleanup:** removed Lean 4.34.1, its Mathlib (`.lake`) and the matching download
 cache, since local builds of the core aren't practical. This freed about 11 GB.
+
+## 2026-12-29: Full build and axiom audit (Phases 4 and 5)
+
+**Passed** on Lean 4.34.1, GitHub Actions
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52555996729)). All 2,016
+modules compiled unmodified, with one linter warning (a missing doc string).
+
+Axiom audit: each of these depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `GaussianFoundations.Main.riemann`
+- `GaussianFoundations.Points.main`
+- `GaussianFoundations.Points.scalarsExist`
+- `GaussianFoundations.Points.hardExampleExists`
+- `GaussianFoundations.Bridge.categoriesGiveWeil`, through `audit_categoriesGiveWeil`
+- `MainClauses.ArithmeticGeometry.Zeros.presentationsExist_holds`
+
+`Main.riemann` has type `_root_.RiemannHypothesis`, and the printed definition matches the
+one in Mathlib's `RiemannZeta.lean` at the pinned revision. The core also defines its own
+`Statement.RiemannHypothesis` for Hecke characters, which is a different statement.
+
+This audit ran in the same environment that compiled the code, so it is not an independent
+check. That is what `.github/workflows/recheck.yml` is for.
+
+**From scratch compared with cached** (second run: nothing changed, `resume` on,
+[run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52581905746))
+
+| Step | From scratch | Cached |
+|---|---|---|
+| Queue and startup | 14 s | 14 s |
+| Clear disk space (step since removed) | 84 s | none |
+| Install Lean | 11 s | 12 s |
+| Restore build output | none | 54 s |
+| Get Mathlib | 90 s | 99 s |
+| Build | 7,273 s | 10 s |
+| Save build output | 49 s | 49 s (now skipped when nothing was rebuilt) |
+| Axiom audit | 13 s | 33 s |
+| **Total** | **2 h 5 min 38 s** | **4 min 35 s (96% less)** |
+
+Peak memory 5,021 MiB. Build output is 16 GB on disk and 1.19 GiB as a saved cache; GitHub
+keeps up to 10 GB of caches per repo.
+
+## 2026-12-29: Independent re-check (Phase 5)
+
+`leanchecker` over all modules and `nanoda` over the key theorems:
+[run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52582679927), in progress.

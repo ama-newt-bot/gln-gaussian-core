@@ -7,10 +7,10 @@ anonymous Lean 4 library [`constantterm/gln`](https://github.com/constantterm/gl
 The aim is a package small enough to build, axiom-check and read without the rest
 of the original library, which is about 18 million lines.
 
-> **Status: first build in progress.** The Lean sources are in place, identical to the
-> original. The core definitions (9 modules) build on Lean 4.34.1. The full build and the
-> axiom audit have not finished yet. Progress is recorded in
-> [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> **Status: builds; independent checks pending.** All 2,016 modules, identical to the
+> original, build on Lean 4.34.1, and the key theorems use only Lean's three standard
+> axioms. Re-checking with `leanchecker` and `nanoda` is in progress, and the definitions
+> have not been reviewed. Details are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
 
@@ -55,4 +55,16 @@ The whole-core row is measured; the others are estimates from the plan.
 - [Extraction plan](docs/gln_core_extraction_instructions.md)
 - [Extraction log](EXTRACTION_LOG.md)
 
-Build and audit instructions will be added once they have been run successfully.
+## Building
+
+You need [elan](https://github.com/leanprover/elan), about 30 GB of free disk and, going by
+our runs, a machine with 16 GB of RAM. Building Lean code runs code from the source, so use
+a sandbox or a disposable machine.
+
+```bash
+lake exe cache get                      # prebuilt Mathlib
+lake build GaussianCore ResultsCore     # about 2 hours on 4 CPUs
+lake build CoreAudit                    # prints the axioms each key theorem uses
+```
+
+On GitHub, run the **Build** workflow, then **Recheck proofs**.

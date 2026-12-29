@@ -56,6 +56,7 @@ jobs:
         run: lake exe cache get
 
       - name: Build
+        id: build
         run: |
           set -o pipefail
           if [ "$SCOPE" = full ]; then targets="GaussianCore ResultsCore"
@@ -65,6 +66,7 @@ jobs:
           # Stop before the job limit so finished modules can still be saved.
           timeout 310m lake build $targets 2>&1 | tee build.log || status=$?
           kill $sampler
+          echo "rebuilt=$(grep -cE 'Built (GaussianModel|Results)\.' build.log || true)" >> "$GITHUB_OUTPUT"
           {
             echo "| scope | status | build seconds | peak memory used (MiB) | modules built |"
             echo "|---|---|---|---|---|"
@@ -74,7 +76,7 @@ jobs:
           exit $status
 
       - name: Save build output
-        if: always() && inputs.scope == 'full'
+        if: always() && inputs.scope == 'full' && steps.build.outputs.rebuilt > 0
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .lake/build

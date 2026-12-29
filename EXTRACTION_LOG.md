@@ -213,3 +213,14 @@ and 1,242 are blocked.
 | Second layer (28 files) | 738 | 36 |
 
 So far 116 of the 774 files Lean could try have needed edits (15%).
+
+## 2026-12-29: Plan update
+
+Applied a set of edits to the plan, after checking them against the pinned source:
+- RH piece: 649 modules, 89,110 lines, all in `GaussianModel/Foundations`. None of its files
+  declares the `Theta` structure, `Hard`, `HardExampleExists` or `ScalarsExist`.
+- `GaussianModel/Foundations` upstream: 2,161 files, 271,932 lines. In the core: 1,121 files,
+  145,665 lines.
+
+Two statements were narrowed. The `Theta` structure is also used by the points ⇄ zeros
+theorems, not only the existence results. The RH piece uses ultrafilters itself.

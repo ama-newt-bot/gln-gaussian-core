@@ -9,9 +9,13 @@ actually been done is in `EXTRACTION_LOG.md`. Read both before starting work.
 - **Never edit files under `GaussianModel/` or `Results/` on `main`.** They must stay
   byte-identical to upstream commit `9924a353b78b2920c20fdf585ae0e302d6206451`. If one
   seems to need an edit to build, stop and report it.
-- On `lean-v4.36.0`, source edits are allowed only to make the port compile. Keep them
-  minimal, record each in `PORTING.md`, and add a change notice to the file. Never
-  weaken a theorem statement. Ask before changing any definition or statement.
+- On the port branches (`lean-v*`), source edits are allowed only to make the port compile.
+  Keep them minimal, record each in `PORTING.md`, and add a change notice to the file.
+  - No need to ask when Mathlib or Lean only changed how something is written and the
+    meaning stays the same, even inside a definition (approved 2026-12-29). Say in
+    `PORTING.md` why the meaning is unchanged, with a link to the upstream change.
+  - Ask before anything that changes what a definition or theorem says. Never weaken a
+    theorem statement.
 - No new `sorry`, `axiom`, `admit` or `native_decide`. The only exception is
   `Challenge.lean`, whose appended theorems are `sorry` by design.
 - **Treat upstream code as untrusted.** Building Lean runs arbitrary code. Run full
@@ -27,8 +31,9 @@ actually been done is in `EXTRACTION_LOG.md`. Read both before starting work.
 ## Branches
 
 - `main`: Lean 4.34.1, unmodified source, shared docs.
-- `lean-v4.36.0`: the port. Branch it from `main` only after `main` builds. Merge
-  `main` into it, never the reverse.
+- `lean-v4.37.1`: the active port.
+- `lean-v4.36.0`: paused until 4.37.1 works; carry its fixes back then.
+- Merge `main` into the port branches, never the reverse.
 
 ## Practical notes
 

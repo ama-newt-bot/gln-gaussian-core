@@ -40,15 +40,25 @@ This repository is not affiliated with the original author.
 
 ## Contents
 
-The whole-core row is measured; the others are estimates from the plan.
+The whole-core and Riemann hypothesis rows are measured; the others are estimates from the plan.
 
 | Piece | Modules | Lines |
 |---|---|---|
 | Core definitions | 9 | ~1,100 |
 | Model exists (`hardExampleExists`) | 1,140 | ~148,000 |
-| Riemann hypothesis for ζ from Codes (`Main.riemann`) | 649 | ~89,000 |
+| Riemann hypothesis for ζ from Codes (`Main.riemann`) | 649 | 89,110 |
 | Points ⇄ zeros, plus existence (`Points.main`) | 1,954 | ~248,000 |
 | **Whole core** (the pieces overlap) | **2,016** | **254,486** |
+
+Two things that are easy to misread:
+
+- **The Riemann hypothesis piece does not use the `Theta` structure or the model.** It
+  imports no module that defines `Integers.Theta`, `Hard`, `HardExampleExists` or
+  `ScalarsExist`; it builds the codes it needs directly. It does use a *namespace* called
+  `GaussianFoundations.Theta`, which is where those codes are built.
+- **This package is an import closure, not a whole folder.** The original
+  `GaussianModel/Foundations` folder has 2,161 files and about 272,000 lines. Only 1,121 of
+  those files (about 146,000 lines) are needed here.
 
 `Challenge.lean` is the generated human-auditable Phase 6 definition layer: 104
 exact original blocks plus a disclosed core supplement and five Core stubs, 6,798
@@ -59,7 +69,8 @@ lines total. Its generation manifest is `selection-manifest.json`.
 - It would show that the proofs are valid *for these definitions*. It would not show
   that the definitions mean what their names suggest; that takes human reading, which
   the planned trimmed `Challenge.lean` is meant to make practical.
-- The model is built with ultrafilters, so it is non-constructive.
+- The model is built with ultrafilters, so it is non-constructive. The Riemann hypothesis
+  proof does not use the model, but it uses ultrafilters in its own constructions.
 - The original library's abc and Langlands results are **not** in this package.
 
 ## Documentation

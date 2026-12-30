@@ -200,6 +200,37 @@ Branch `lean-v4.37.1`. Each edit is described in `PORTING.md` there.
 
 The 4.36.0 port is paused. Its small build failed on the same `ofSetLike` change.
 
+**Second layer (28 files): fixed**
+([test](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627238975)). Full rebuild
+afterwards ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627250411), build
+step 589 s with the cache): 738 of 2,016 modules build (39% of the lines), 36 new files fail,
+and 1,242 are blocked.
+
+| Full build after | Modules building | New files failing |
+|---|---|---|
+| `ofSetLike` change only | 264 | 52 |
+| First layer (52 files) | 468 | 28 |
+| Second layer (28 files) | 738 | 36 |
+
+So far 116 of the 774 files Lean could try have needed edits (15%).
+
+## 2026-12-29: Plan update
+
+Applied a set of edits to the plan, after checking them against the pinned source:
+- RH piece: 649 modules, 89,110 lines, all in `GaussianModel/Foundations`. None of its files
+  declares the `Theta` structure, `Hard`, `HardExampleExists` or `ScalarsExist`.
+- `GaussianModel/Foundations` upstream: 2,161 files, 271,932 lines. In the core: 1,121 files,
+  145,665 lines.
+
+Two statements were narrowed. The `Theta` structure is also used by the points ⇄ zeros
+theorems, not only the existence results. The RH piece uses ultrafilters itself.
+
+**Third layer (36 files): fixed**
+([last three](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637459512)). Full
+rebuild ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637487453), build step
+579 s): 924 of 2,016 modules build (49% of the lines), 41 new files fail, 1,051 are blocked.
+Of the 191 files tried for the first time, 41 failed (21%), against 36 of 278 (13%) in the
+layer before.
 
 ## 2026-12-30: Trimmed Challenge and comparator preparation (Phase 6)
 

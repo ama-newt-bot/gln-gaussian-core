@@ -29,3 +29,9 @@ name = "ChallengeRiemann"
 
 [[lean_lib]]
 name = "SolutionRiemann"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "CoreSolution"

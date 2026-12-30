@@ -199,3 +199,70 @@ Branch `lean-v4.37.1`. Each edit is described in `PORTING.md` there.
   other lost its runner, probably for the same reason. Fixed with `allowNonModules = true`.
 
 The 4.36.0 port is paused. Its small build failed on the same `ofSetLike` change.
+
+
+## 2026-12-30: Trimmed Challenge and comparator preparation (Phase 6)
+
+Built deterministic tools to split the pinned original, compute core and original
+dependency graphs, select exact source blocks, add required core declarations, and
+generate comparator targets. The parser preserves the shared preamble, anonymous
+blocks, dotted namespace scopes, and the persistent top-level `open` between
+blocks. Constructor and original theorem-proof dependencies are included.
+
+Generation commands, with `ORIGINAL`, `CORE_CLOSURE`, and `ORIGINAL_GRAPH` set to
+verified inputs:
+
+```bash
+python3 -I tools/challenge.py generate \
+  --input "$ORIGINAL" --core-closure "$CORE_CLOSURE" \
+  --original-graph "$ORIGINAL_GRAPH" --core-root . \
+  --supplement-manifest selection-manifest.json --output Challenge.lean
+```
+
+Two generations were byte-identical. The result selects 104 original blocks and
+6,519 original block lines. `Challenge.lean` has 6,798 lines and 275,099 bytes:
+
+```text
+Challenge SHA256: e373cc2b6ef1afb75e8aa8bc21aba1d2cb3b1de0d60419537c4430fdafbdaf0e
+Manifest SHA256: e80b4c39468f3b59c4674b654f991664dd84b69c96ced4e307edec0acba2ae5c
+Config SHA256: 203809b4233ab8f360ad28fbfd503518c131bca96307138778586b2517e5f052
+```
+
+In an isolated networkless container, `lake build Challenge` exited 0 in 121 s,
+`CoreSolution` built, and comparison reported 561/561 definitions equal to the
+core. Negative controls exited 0 in 3 min 14 s: the comparator's own suite passed,
+a wrong statement was rejected, and `Phase6Disallowed` was rejected. The full
+46-target comparator result remains pending.
+
+Technical failures found during checking led directly to the final design:
+anonymous blocks and dotted namespaces required source-range ownership; original
+proof bodies and constructors were necessary for closure; namespace providers had
+to be reused rather than duplicated. Six supplement definitions initially selected
+a different `Flow` instance. Copying the exact four `attribute [-instance]` lines
+from original lines 10773-10776 and balancing section ends fixed instance
+resolution without editing declaration text.
+
+Two deviations from the original guide are required. First,
+CategoriesGiveWeil and 31 other required declarations are absent from the original
+Challenge. Exact hashed slices from `Statement/Category.lean`, `Defs/Code.lean`,
+and `CategoriesAndStructures/Defs.lean` are appended after the original blocks,
+with presence checks and no core imports. Second, comparison exposed 41 helper
+theorems with equal statements but different proof terms: 39 are sorry in the
+original and two are internal proofs. They are generated comparator targets, not
+edited proofs or new solution stubs.
+
+```bash
+lake env lean --run tools/HelperTargets.lean Core.riemann Core.points Core.scalars Core.presentations Core.categories > helper-targets.tsv
+python3 -I tools/challenge.py write-config --helpers helper-targets.tsv --output comparator.json
+python3 -I tools/challenge.py check-config comparator.json --helpers helper-targets.tsv
+```
+
+The generated config has 46 unique targets, only `propext`, `Quot.sound`, and
+`Classical.choice`, and `enable_nanoda=true`. Invalid records, definition
+mismatches, duplicates, and wrong helper counts fail closed. The Python suite runs
+self-contained tests by default; optional `PHASE6_TEST_*` paths enable the real
+original/graph regressions. No final comparator success is claimed here.
+
+Self-contained verification: 25 tests, five optional-data skips, exit 0. With
+`PHASE6_TEST_*` inputs enabled: 25 tests, no skips, exit 0. Config, Challenge, and
+manifest reproduction were byte-identical; protected paths were unchanged.

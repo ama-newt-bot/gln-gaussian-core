@@ -11,8 +11,18 @@ Branch lean-v4.36.0: a port to a newer Lean and Mathlib. Any source file changed
 for the port carries a notice saying so, and is listed in PORTING.md on that
 branch. lean-toolchain and lake-manifest.json are changed there too.
 
-Challenge.lean, where present, is a trimmed copy of the file of the same name in
-the original repository, with new theorem statements appended.
+Challenge.lean, where present, is a strict selected copy of the original file,
+with new theorem statements appended. Phase 6 also adds a clearly delimited
+core-only supplement after the original blocks from GaussianModel/Foundations/
+Statement/Category.lean, GaussianModel/Foundations/Defs/Code.lean, and
+GaussianModel/Foundations/CategoriesAndStructures/Defs.lean. The original omits
+32 declarations required by the six-statement core closure. Exact source ranges,
+presence decisions, and hashes are recorded in the generation manifest; no core
+imports are used, and the result is not solely a subset of the original Challenge.
+The Phase 6 comparator also intentionally has 46 targets rather than the guide's
+five: 41 generated helper theorem targets expose original-sorry or differing proof
+terms to statement and axiom checks without modifying original blocks or adding
+helper stubs to CoreSolution.
 
 Files added by this repository: lakefile.toml, CoreAudit.lean,
 CoreSolution.lean, comparator.json, ChallengeRiemann.lean,

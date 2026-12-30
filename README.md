@@ -14,8 +14,9 @@ of the original library, which is about 18 million lines.
 > - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
 >   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean)).
 >
-> These are automated checks. The core's own definitions have not been reviewed, and the
-> comparator has not been run on the other five theorems. Details are in
+> These are automated checks. The core's own definitions have not been reviewed.
+> Phase 6 now has a generated trimmed Challenge and a stricter 46-target comparator
+> configuration, but final comparator success is not claimed. Details are in
 > [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
@@ -49,6 +50,10 @@ The whole-core row is measured; the others are estimates from the plan.
 | Points ⇄ zeros, plus existence (`Points.main`) | 1,954 | ~248,000 |
 | **Whole core** (the pieces overlap) | **2,016** | **254,486** |
 
+`Challenge.lean` is the generated human-auditable Phase 6 definition layer: 104
+exact original blocks plus a disclosed core supplement and five Core stubs, 6,798
+lines total. Its generation manifest is `selection-manifest.json`.
+
 ## What a successful check would and would not show
 
 - It would show that the proofs are valid *for these definitions*. It would not show
@@ -72,6 +77,23 @@ a sandbox or a disposable machine.
 lake exe cache get                      # prebuilt Mathlib
 lake build GaussianCore ResultsCore     # about 2 hours on 4 CPUs
 lake build CoreAudit                    # prints the axioms each key theorem uses
+lake build Challenge CoreSolution       # trimmed definition layer and its solution
+
+# After building Challenge/CoreSolution, regenerate helper targets deterministically.
+lake env lean --run tools/HelperTargets.lean Core.riemann Core.points Core.scalars Core.presentations Core.categories > helper-targets.tsv
+python3 -I tools/challenge.py write-config \
+  --helpers helper-targets.tsv --output comparator.json
+python3 -I tools/challenge.py check-config comparator.json --helpers helper-targets.tsv
+lake env comparator comparator.json
 ```
 
 On GitHub, run the **Build** workflow, then **Recheck proofs**.
+
+Phase 6 appends an exact three-file core supplement because the original Challenge
+omits required declarations. Its comparator uses 46 generated targets to check
+helper theorem statements and axioms; see the [Phase 6 guide](docs/phase6_heavy_runner.md)
+for both deviations. No helper stubs are added to CoreSolution.
+
+In an isolated networkless container, the corrected Challenge built in 121 s and all
+561 checked definitions matched the core. The final 46-target comparator result remains
+pending.

@@ -14,10 +14,10 @@ of the original library, which is about 18 million lines.
 > - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
 >   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean)).
 >
-> These are automated checks. The core's own definitions have not been reviewed.
-> Phase 6 now has a generated trimmed Challenge and a stricter 46-target comparator
-> configuration, but final comparator success is not claimed. Details are in
-> [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> The comparator also accepts the other key theorems against the trimmed
+> `Challenge.lean`: 46 targets (five main statements and 41 helper theorems), checked
+> by nanoda and Lean's own kernel. These are automated checks. The core's own
+> definitions have not been reviewed. Details are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
 
@@ -104,7 +104,3 @@ Phase 6 appends an exact three-file core supplement because the original Challen
 omits required declarations. Its comparator uses 46 generated targets to check
 helper theorem statements and axioms; see the [Phase 6 guide](docs/phase6_heavy_runner.md)
 for both deviations. No helper stubs are added to CoreSolution.
-
-In an isolated networkless container, the corrected Challenge built in 121 s and all
-561 checked definitions matched the core. The final 46-target comparator result remains
-pending.

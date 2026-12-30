@@ -7,7 +7,7 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 | Branch | State |
 |---|---|
-| `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
+| `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparators for the Riemann hypothesis theorem and the trimmed Challenge's 46 targets. Tag `extracted-9924a35`. |
 | `lean-v4.37.1` | Port in progress: 924 of 2,016 modules build (49% of lines), 41 files fail, 1,051 are blocked. Everything is pushed. |
 | `lean-v4.36.0` | Paused until 4.37.1 is finished. |
 
@@ -109,6 +109,4 @@ these. That is an estimate from the failure rates so far.
 
 ## Still open on `main`
 
-- Phase 6 of the plan: the trimmed `Challenge.lean` and the comparator for the other five
-  theorems. This is also what makes the definitions practical to review.
 - The user will add an explanation PDF to `docs/`; the README should then link to it.

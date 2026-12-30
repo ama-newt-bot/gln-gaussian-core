@@ -232,7 +232,7 @@ rebuild ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/526374874
 Of the 191 files tried for the first time, 41 failed (21%), against 36 of 278 (13%) in the
 layer before.
 
-## 2026-12-30: Trimmed Challenge and comparator preparation (Phase 6)
+## 2026-12-30: Trimmed Challenge and comparator (Phase 6)
 
 Built deterministic tools to split the pinned original, compute core and original
 dependency graphs, select exact source blocks, add required core declarations, and
@@ -262,8 +262,17 @@ Config SHA256: 203809b4233ab8f360ad28fbfd503518c131bca96307138778586b2517e5f052
 In an isolated networkless container, `lake build Challenge` exited 0 in 121 s,
 `CoreSolution` built, and comparison reported 561/561 definitions equal to the
 core. Negative controls exited 0 in 3 min 14 s: the comparator's own suite passed,
-a wrong statement was rejected, and `Phase6Disallowed` was rejected. The full
-46-target comparator result remains pending.
+a wrong statement was rejected, and `Phase6Disallowed` was rejected.
+
+The final run used Lean 4.34.1 and Comparator v4.34.0 in an isolated networkless
+container. `lake env comparator comparator.json` checked all 46 targets, exited 0
+in 38 min 38 s, and used 12.0 GB peak memory:
+
+```text
+nanoda kernel accepts the solution
+Lean default kernel accepts the solution
+Your solution is okay!
+```
 
 Technical failures found during checking led directly to the final design:
 anonymous blocks and dotted namespaces required source-range ownership; original
@@ -292,7 +301,8 @@ The generated config has 46 unique targets, only `propext`, `Quot.sound`, and
 `Classical.choice`, and `enable_nanoda=true`. Invalid records, definition
 mismatches, duplicates, and wrong helper counts fail closed. The Python suite runs
 self-contained tests by default; optional `PHASE6_TEST_*` paths enable the real
-original/graph regressions. No final comparator success is claimed here.
+original/graph regressions. The final comparator used only `propext`, `Quot.sound`,
+and `Classical.choice`.
 
 Self-contained verification: 25 tests, five optional-data skips, exit 0. With
 `PHASE6_TEST_*` inputs enabled: 25 tests, no skips, exit 0. Config, Challenge, and

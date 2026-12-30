@@ -2,7 +2,8 @@
 
 This repo extracts the Theta/Code/Flow/Point core of `constantterm/gln` (Lean 4) into
 its own package. The plan is `docs/gln_core_extraction_instructions.md`; what has
-actually been done is in `EXTRACTION_LOG.md`. Read both before starting work.
+actually been done is in `EXTRACTION_LOG.md`. **To pick up the work, start with
+`docs/HANDOFF.md`.** Keep it current when you stop.
 
 ## Rules
 

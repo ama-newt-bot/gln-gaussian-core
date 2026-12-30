@@ -266,13 +266,15 @@ a wrong statement was rejected, and `Phase6Disallowed` was rejected.
 
 The final run used Lean 4.34.1 and Comparator v4.34.0 in an isolated networkless
 container. `lake env comparator comparator.json` checked all 46 targets, exited 0
-in 38 min 38 s, and used 12.0 GB peak memory:
+with wall time **38:37.68** and maximum RSS **11,975,480 KB**:
 
 ```text
 nanoda kernel accepts the solution
 Lean default kernel accepts the solution
 Your solution is okay!
 ```
+
+Raw logs and hashes are in [the Phase 6 verification report](verification/phase6/README.md).
 
 Technical failures found during checking led directly to the final design:
 anonymous blocks and dotted namespaces required source-range ownership; original

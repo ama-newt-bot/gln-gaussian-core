@@ -15,9 +15,9 @@ of the original library, which is about 18 million lines.
 >   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean)).
 >
 > The comparator also accepts the other key theorems against the trimmed
-> `Challenge.lean`: 46 targets (five main statements and 41 helper theorems), checked
-> by nanoda and Lean's own kernel. These are automated checks. The core's own
-> definitions have not been reviewed. Details are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> `Challenge.lean`: 46 targets (five main statements and 41 helper theorems), accepted
+> by nanoda and the Lean default kernel. These are automated checks. The core's own
+> definitions have not been reviewed. See the [verification report](verification/phase6/README.md).
 
 ## Provenance
 

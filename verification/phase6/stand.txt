@@ -1,0 +1,10 @@
+e373cc2b6ef1afb75e8aa8bc21aba1d2cb3b1de0d60419537c4430fdafbdaf0e  Challenge.lean
+8e71809bccc8c77b67955f01228131d8aa1c2069db446b437c3dbebc7f787e49  comparator.json
+a70b340c826a0e9bc5d35f40b5018aab1b524f9094834c4ab5c4c25eff4dbf73  CoreSolution.lean
+d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b  lean-toolchain
+204a869a4f504fc120c8a0a5d3634062f7e1f058826c0095786987bf63ad762e  lake-manifest.json
+d03acab154d269c06e60e4de7e4cc85deebff94b
+076e8e57707e813375e8f9da8bf989799ace9680
+comparator.json /work/core/comparator.json differ: char 1623, line 40
+config inhaltsgleich: True
+solution-gleich

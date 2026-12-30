@@ -112,3 +112,6 @@ statements must report a precise statement mismatch; the disallowed axiom must
 name `Phase6Disallowed`. Infrastructure errors are not accepted as rejections.
 In an isolated networkless container these controls exited 0 in 3 min 14 s.
 Challenge built there in 121 s, and all 561 checked definitions matched the core.
+The final 46-target comparator exited 0 in 38:37.68 with maximum RSS 11,975,480 KB;
+nanoda and the Lean default kernel accepted the solution. Raw evidence is linked
+from the [verification report](../verification/phase6/README.md).
